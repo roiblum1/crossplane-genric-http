@@ -1,0 +1,194 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: provider-generic-config
+  namespace: crossplane-system
+data:
+  config.yaml: |
+    apiBaseURL: "https://api.company.io"
+    resources:
+      MongoDB:
+        name: MongoDB
+        endpoint: /api/mongodb
+        method: POST
+        idField: id
+        statusField: status
+        getEndpoint: /api/mongodb/{id}
+        updateEndpoint: /api/mongodb/{id}
+        deleteEndpoint: /api/mongodb/{id}
+        fields:
+          - name: Version
+            type: string
+            required: true
+            description: MongoDB version
+            enum:
+              - "5.0"
+              - "6.0"
+              - "7.0"
+          - name: Replicas
+            type: integer
+            required: true
+            description: Number of replicas
+            minimum: 1
+            maximum: 10
+            default: 3
+          - name: StorageSize
+            type: string
+            required: true
+            description: Storage size (e.g., 100GB, 1TB)
+            pattern: "^[0-9]+(GB|TB)$"
+          - name: Region
+            type: string
+            required: false
+            description: Deployment region
+            default: "us-east-1"
+            enum:
+              - "us-east-1"
+              - "us-west-2"
+              - "eu-west-1"
+              - "ap-southeast-1"
+          - name: BackupEnabled
+            type: boolean
+            required: false
+            default: true
+            description: Enable automated backups
+
+      ElasticSearch:
+        name: ElasticSearch
+        endpoint: /api/elasticsearch
+        method: POST
+        idField: id
+        statusField: status
+        getEndpoint: /api/elasticsearch/{id}
+        updateEndpoint: /api/elasticsearch/{id}
+        deleteEndpoint: /api/elasticsearch/{id}
+        fields:
+          - name: Version
+            type: string
+            required: true
+            description: ElasticSearch version
+            enum:
+              - "7.17"
+              - "8.10"
+              - "8.11"
+          - name: Nodes
+            type: integer
+            required: true
+            description: Number of nodes
+            minimum: 1
+            maximum: 20
+            default: 3
+          - name: Memory
+            type: string
+            required: true
+            description: Memory per node (e.g., 16GB, 32GB)
+            pattern: "^[0-9]+(GB)$"
+          - name: DiskType
+            type: string
+            required: true
+            description: Disk type
+            enum:
+              - "SSD"
+              - "HDD"
+            default: "SSD"
+          - name: DiskSize
+            type: string
+            required: false
+            description: Disk size per node
+            pattern: "^[0-9]+(GB|TB)$"
+            default: "100GB"
+
+      S3:
+        name: S3
+        endpoint: /api/s3
+        method: POST
+        idField: bucketId
+        statusField: state
+        getEndpoint: /api/s3/{id}
+        deleteEndpoint: /api/s3/{id}
+        fields:
+          - name: Size
+            type: string
+            required: true
+            description: Storage quota
+            pattern: "^[0-9]+(GB|TB)$"
+          - name: Site
+            type: string
+            required: true
+            description: Site location
+            enum:
+              - "north-east"
+              - "north-west"
+              - "south-east"
+              - "south-west"
+              - "central"
+          - name: Disk
+            type: string
+            required: true
+            description: Disk type
+            enum:
+              - "HDD"
+              - "SSD"
+              - "NVMe"
+            default: "HDD"
+          - name: Versioning
+            type: boolean
+            required: false
+            default: false
+            description: Enable versioning
+          - name: Encryption
+            type: boolean
+            required: false
+            default: true
+            description: Enable encryption at rest
+          - name: ReplicationFactor
+            type: integer
+            required: false
+            default: 3
+            description: Number of replicas
+            minimum: 1
+            maximum: 5
+
+      Redis:
+        name: Redis
+        endpoint: /api/redis
+        method: POST
+        idField: id
+        statusField: status
+        getEndpoint: /api/redis/{id}
+        updateEndpoint: /api/redis/{id}
+        deleteEndpoint: /api/redis/{id}
+        fields:
+          - name: Version
+            type: string
+            required: true
+            description: Redis version
+            enum:
+              - "6.2"
+              - "7.0"
+              - "7.2"
+          - name: Memory
+            type: string
+            required: true
+            description: Memory size
+            pattern: "^[0-9]+(MB|GB)$"
+          - name: HighAvailability
+            type: boolean
+            required: false
+            default: false
+            description: Enable HA mode with sentinels
+          - name: Replicas
+            type: integer
+            required: false
+            description: Number of replicas (required if HA is enabled)
+            minimum: 2
+            maximum: 5
+            dependsOn:
+              - HighAvailability
+          - name: MaxConnections
+            type: integer
+            required: false
+            default: 10000
+            description: Maximum number of connections
+            minimum: 100
+            maximum: 100000

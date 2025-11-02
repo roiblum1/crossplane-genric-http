@@ -1,0 +1,29 @@
+apiVersion: platform.company.io/v1alpha1
+kind: ManagedResource
+metadata:
+  name: my-mongodb-cluster
+spec:
+  # Reference to the credentials secret
+  providerConfigRef:
+    name: api-credentials
+
+  # Deletion policy: Delete or Orphan
+  deletionPolicy: Delete
+
+  # Type of resource to create
+  resourceType: MongoDB
+
+  # Resource-specific parameters
+  parameters:
+    Version: "6.0"
+    Replicas: 5
+    StorageSize: "100GB"
+    Region: "us-east-1"
+    BackupEnabled: true
+
+  # Optional: Additional configuration
+  forProvider:
+    tags:
+      environment: production
+      team: platform
+      cost-center: engineering

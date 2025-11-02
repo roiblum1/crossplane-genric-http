@@ -1,0 +1,24 @@
+apiVersion: platform.company.io/v1alpha1
+kind: ManagedResource
+metadata:
+  name: my-s3-bucket
+spec:
+  providerConfigRef:
+    name: api-credentials
+
+  deletionPolicy: Delete
+
+  resourceType: S3
+
+  parameters:
+    Size: "80TB"
+    Site: "north-east"
+    Disk: "HDD"
+    Versioning: true
+    Encryption: true
+    ReplicationFactor: 3
+
+  forProvider:
+    tags:
+      environment: production
+      purpose: backup-storage

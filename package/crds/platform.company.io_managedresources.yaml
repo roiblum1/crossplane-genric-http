@@ -1,0 +1,141 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: managedresources.platform.company.io
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.13.0
+spec:
+  group: platform.company.io
+  names:
+    kind: ManagedResource
+    listKind: ManagedResourceList
+    plural: managedresources
+    singular: managedresource
+    categories:
+      - crossplane
+      - managed
+      - generic
+  scope: Cluster
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          required:
+            - spec
+          properties:
+            apiVersion:
+              type: string
+            kind:
+              type: string
+            metadata:
+              type: object
+            spec:
+              type: object
+              required:
+                - resourceType
+                - parameters
+              properties:
+                deletionPolicy:
+                  type: string
+                  default: Delete
+                  enum:
+                    - Orphan
+                    - Delete
+                forProvider:
+                  type: object
+                  properties:
+                    apiEndpointOverride:
+                      type: string
+                      description: Override the default API endpoint for this resource
+                    tags:
+                      type: object
+                      additionalProperties:
+                        type: string
+                      description: Tags to apply to the resource
+                providerConfigRef:
+                  type: object
+                  required:
+                    - name
+                  properties:
+                    name:
+                      type: string
+                      description: Name of the ProviderConfig
+                  description: ProviderConfigReference specifies how the provider that will be used to create, observe, update, and delete this managed resource should be configured.
+                resourceType:
+                  type: string
+                  description: ResourceType specifies the type of resource to create (e.g., MongoDB, ElasticSearch, S3)
+                parameters:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  description: Parameters contains the resource-specific parameters as a raw JSON object
+            status:
+              type: object
+              properties:
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - lastTransitionTime
+                      - reason
+                      - status
+                      - type
+                    properties:
+                      lastTransitionTime:
+                        type: string
+                        format: date-time
+                      message:
+                        type: string
+                      reason:
+                        type: string
+                      status:
+                        type: string
+                      type:
+                        type: string
+                atProvider:
+                  type: object
+                  properties:
+                    resourceId:
+                      type: string
+                      description: The unique identifier assigned by the API
+                    status:
+                      type: string
+                      description: The current status of the resource from the API
+                    endpoint:
+                      type: string
+                      description: The access endpoint for the resource
+                    createdAt:
+                      type: string
+                      description: The timestamp when the resource was created
+                    lastSyncTime:
+                      type: string
+                      format: date-time
+                      description: The last time the resource was synchronized
+                    response:
+                      type: object
+                      x-kubernetes-preserve-unknown-fields: true
+                      description: Full API response
+      additionalPrinterColumns:
+        - name: RESOURCE-TYPE
+          type: string
+          jsonPath: .spec.resourceType
+        - name: RESOURCE-ID
+          type: string
+          jsonPath: .status.atProvider.resourceId
+        - name: STATUS
+          type: string
+          jsonPath: .status.atProvider.status
+        - name: SYNCED
+          type: string
+          jsonPath: .status.conditions[?(@.type=='Synced')].status
+        - name: READY
+          type: string
+          jsonPath: .status.conditions[?(@.type=='Ready')].status
+        - name: AGE
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      subresources:
+        status: {}

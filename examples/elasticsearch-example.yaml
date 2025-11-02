@@ -1,0 +1,23 @@
+apiVersion: platform.company.io/v1alpha1
+kind: ManagedResource
+metadata:
+  name: my-elasticsearch-cluster
+spec:
+  providerConfigRef:
+    name: api-credentials
+
+  deletionPolicy: Delete
+
+  resourceType: ElasticSearch
+
+  parameters:
+    Version: "8.10"
+    Nodes: 3
+    Memory: "32GB"
+    DiskType: "SSD"
+    DiskSize: "500GB"
+
+  forProvider:
+    tags:
+      environment: production
+      application: logging

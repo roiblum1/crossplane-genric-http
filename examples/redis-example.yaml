@@ -1,0 +1,23 @@
+apiVersion: platform.company.io/v1alpha1
+kind: ManagedResource
+metadata:
+  name: my-redis-cache
+spec:
+  providerConfigRef:
+    name: api-credentials
+
+  deletionPolicy: Delete
+
+  resourceType: Redis
+
+  parameters:
+    Version: "7.2"
+    Memory: "16GB"
+    HighAvailability: true
+    Replicas: 3
+    MaxConnections: 50000
+
+  forProvider:
+    tags:
+      environment: production
+      application: caching

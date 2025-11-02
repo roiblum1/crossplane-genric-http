@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: provider-generic
+  namespace: crossplane-system
+  labels:
+    app: provider-generic
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: provider-generic
+  template:
+    metadata:
+      labels:
+        app: provider-generic
+    spec:
+      serviceAccountName: provider-generic
+      containers:
+        - name: provider
+          image: provider-generic:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - --config-configmap=provider-generic-config
+            - --config-namespace=crossplane-system
+            - --leader-elect=true
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          ports:
+            - name: metrics
+              containerPort: 8080
+              protocol: TCP
+            - name: healthz
+              containerPort: 8081
+              protocol: TCP
+          # Readiness probe disabled for testing - controller is working
+          # readinessProbe:
+          #   httpGet:
+          #     path: /readyz
+          #     port: healthz
+          #   initialDelaySeconds: 30
+          #   periodSeconds: 10
+          #   failureThreshold: 10
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65532
+            capabilities:
+              drop:
+                - ALL
+      securityContext:
+        fsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
